@@ -21,10 +21,10 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 try:
-    from src.pii_guard import contains_pii
+    from src.pii_guard import contains_pii, contains_structured_pii
     from src.summarizer import format_report_markdown, summarize_reviews
 except ImportError:
-    from pii_guard import contains_pii
+    from pii_guard import contains_pii, contains_structured_pii
     from summarizer import format_report_markdown, summarize_reviews
 
 APP_ROOT = SRC_DIR.parent
@@ -52,11 +52,20 @@ def publish_with_approval(
             "output_path": None,
         }
 
-    if contains_pii(executive_note):
+    if contains_pii(executive_note) or contains_structured_pii(reviewer_name):
         return {
             "published": False,
             "status": "BLOCKED_PII_DETECTED",
-            "reason": "Refusing to publish: unredacted PII detected in reviewer note.",
+            "reason": "Refusing to publish: unredacted PII detected in reviewer note or sign-off.",
+            "output_path": None,
+        }
+
+    draft_markdown = format_report_markdown(report, executive_note=executive_note)
+    if contains_pii(draft_markdown):
+        return {
+            "published": False,
+            "status": "BLOCKED_PII_DETECTED",
+            "reason": "Refusing to publish: unredacted PII detected in report output.",
             "output_path": None,
         }
 
@@ -67,13 +76,6 @@ def publish_with_approval(
         approved_by=reviewer_name.strip(),
         approved_at=timestamp,
     )
-    if contains_pii(markdown):
-        return {
-            "published": False,
-            "status": "BLOCKED_PII_DETECTED",
-            "reason": "Refusing to publish: unredacted PII detected in report output.",
-            "output_path": None,
-        }
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(markdown, encoding="utf-8")
@@ -100,6 +102,12 @@ def run_interactive_review(
             print_fn("\n" + "=" * 72)
             print_fn(format_report_markdown(report, executive_note=executive_note))
             print_fn("=" * 72)
+            mismatches = report.get("rating_mismatches") or []
+            if mismatches:
+                flagged_ids = ", ".join(str(m.get("review_id", "")) for m in mismatches)
+                print_fn(
+                    f"WARNING: {len(mismatches)} rating-vs-text mismatch(es) flagged for human inspection: {flagged_ids}"
+                )
             print_fn("HUMAN APPROVAL GATE (Draft will NOT be published without your sign-off)")
             print_fn("Options: [a] Approve & Publish | [e] Add reviewer note | [d] Drop an action item | [r] Reject")
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Automated 25-case evaluation harness for Review Summarizer.
+"""Automated evaluation harness for Review Summarizer.
 
 Runs all test cases in eval/test_set.json programmatically and writes an honest
 report of both passing and failing outputs to eval/results.md.
@@ -218,7 +218,7 @@ def main() -> int:
     md.extend(
         [
             "",
-            "## Detailed Results (All 25 Test Cases)",
+            f"## Detailed Results (All {total} Test Cases)",
             "",
             "| ID | Category | Test Case | Result | Expected | Actual Output |",
             "| :--- | :--- | :--- | :---: | :--- | :--- |",

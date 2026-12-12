@@ -214,6 +214,70 @@ class TestReviewSummerizer(unittest.TestCase):
             self.assertNotIn("Traceback", res_eof.stderr)
             self.assertFalse(out_path.exists())
 
+    def test_ootb_unlabeled_name_redaction_and_non_pii_allowlist(self) -> None:
+        raw = (
+            "Rohan Kulkarni reviewed IT-301 Cloud & AI in Lab 4, Data Engineering, and Web Systems. "
+            "Wi-Fi, SQL, and Python Teaching Quality and Lab Infrastructure were discussed."
+        )
+        cleaned, counts = redact_text(raw)
+        self.assertNotIn("Rohan Kulkarni", cleaned)
+        self.assertIn("[REDACTED_NAME]", cleaned)
+        self.assertGreaterEqual(counts.get("name", 0), 1)
+        for allowed in (
+            "IT-301",
+            "Lab 4",
+            "Data Engineering",
+            "Cloud & AI",
+            "Web Systems",
+            "Wi-Fi",
+            "SQL",
+            "Python",
+            "Teaching Quality",
+            "Lab Infrastructure",
+        ):
+            self.assertIn(allowed, cleaned)
+        self.assertFalse(contains_pii(cleaned))
+
+    def test_ootb_sarcasm_implicit_complaint_emerging_theme_and_rating_mismatch(self) -> None:
+        batch = [
+            {
+                "review_id": "REV-SARC",
+                "rating": 2,
+                "text": "Oh great, the lab Wi-Fi dropped right before our final demo again. Truly a 10/10 experience.",
+            },
+            {
+                "review_id": "REV-IMPL",
+                "rating": 2,
+                "text": "The assignment deadline was moved twice on short notice without warning.",
+            },
+            {
+                "review_id": "REV-EMRG",
+                "rating": 1,
+                "text": "The canteen coffee machine in Block B is always broken and overpriced.",
+            },
+            {
+                "review_id": "REV-MISM",
+                "rating": 1,
+                "text": "The course slides were clear and well structured overall.",
+            },
+        ]
+        report = summarize_reviews(batch, backend="local")
+        per_rev = {r["review_id"]: r for r in report["per_review"]}
+        self.assertEqual(per_rev["REV-SARC"]["sentiment"], "negative")
+        self.assertEqual(per_rev["REV-IMPL"]["sentiment"], "negative")
+        self.assertTrue(per_rev["REV-MISM"]["rating_mismatch"])
+        self.assertIn("REV-MISM", [m["review_id"] for m in report.get("rating_mismatches", [])])
+
+        # Implicit complaint triggers an action item citing REV-IMPL
+        action_cites = {cid for a in report["action_items"] for cid in a["cited_review_ids"]}
+        self.assertIn("REV-IMPL", action_cites)
+
+        # Unmatched non-vague review generates grounded Emerging Theme
+        emerging = [t for t in report["themes"] if t["theme"].startswith("Emerging Theme:")]
+        self.assertGreater(len(emerging), 0)
+        self.assertIn("REV-EMRG", emerging[0]["cited_review_ids"])
+        self.assertTrue(report["citation_verification"]["all_valid"])
+
 
 if __name__ == "__main__":
     unittest.main()

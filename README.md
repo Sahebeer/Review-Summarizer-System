@@ -34,47 +34,46 @@ Displays Draft -> Reviewer can add a note, drop an action item, Reject, or Appro
 with name/initials -> Only then publishes output/published_summary.md.
 ```
 
-### Key Design Choices
+### Key Design Choices & Out-of-the-Box Enhancements
 - **Local deterministic engine by default:** Runs 100% offline and reproducibly with zero API keys using a rule + lexicon classifier and keyword theme taxonomy.
+- **Unlabeled person-name redaction + entity allowlist:** Beyond structured PII (emails, phones, roll IDs, addresses, prefixed names), `src/pii_guard.py` redacts bare TitleCase person names (e.g., `Rohan Kulkarni`) while preserving allowlisted academic/technical entities (`IT-301`, `Lab 4`, `Data Engineering`, `Cloud & AI`, `Web Systems`, `Wi-Fi`, `SQL`, `Python`, `Teaching Quality`, `Lab Infrastructure`).
+- **Sarcasm, implicit-complaint & emerging-theme detection:** `src/summarizer.py` flags sarcasm where praise superlatives (`great`, `10/10`) co-occur with failure events (`dropped`, `froze`, `crashed`), detects neutral-worded operational complaints (short-notice deadline shifts), and clusters out-of-taxonomy non-vague reviews into grounded `Emerging Theme: ...` groups.
+- **Rating-vs-text mismatch warnings:** Reviews with `rating <= 2` paired with `neutral` or `positive` text are flagged under *Rating vs. Text Mismatch Warnings* and surfaced in the interactive approval prompt so human reviewers inspect hidden complaints before publishing.
 - **Optional LLM backends (Gemini & OpenAI):** Setting `REVIEW_SUMMARIZER_BACKEND=gemini` with `GEMINI_API_KEY`, or `REVIEW_SUMMARIZER_BACKEND=openai` with `OPENAI_API_KEY` (see `.env.example`), switches theme/action synthesis to an external REST model via Python's stdlib `urllib.request`. Both backends enforce a hard pre-LLM `contains_pii()` check so only redacted text is sent, fall back gracefully to local mode on network/parse failures, and still enforce citation verification + human approval.
 - **Strict abstention:** Vague 1–2 word inputs (`REV-010: "ok"`, `REV-017: "Fine."`) are explicitly placed under *Abstained / Insufficient Evidence* instead of being forced into a theme.
-- **Fail-closed publishing:** `publish_with_approval()` refuses to write the report file unless `approved=True` and a non-empty reviewer name is provided.
+- **Fail-closed publishing:** `publish_with_approval()` refuses to write the report file unless `approved=True`, a non-empty reviewer name is provided, and no unredacted PII is present.
 
 ---
 
 ## 3. What Failed (Honest Account)
 
-Running our 25-case evaluation (`eval/run_eval.py`) exposed **4 real failure cases** in the default local engine:
+On this `feat/out-of-the-box` branch, the enhancements resolved all 4 baseline failures (`T05` bare TitleCase names, `T10` sarcasm with failure events, `T15` out-of-taxonomy emerging themes, and `T20` implicit deadline-change complaints), raising the score from **21/25 (84.0%)** to **25/27 (92.6%)**.
 
-1. **Bare person names without an intro prefix (`T05` — FAIL):**
-   - Input: `"Please ask Rohan Kulkarni to share the lab notes."`
-   - Why it failed: Our regex PII guard catches `"My name is ..."` / `"I am ..."` reliably without breaking course names, so it missed a bare full name in the middle of a sentence. Fixing this properly requires a local NER model (e.g., spaCy or Presidio) rather than regex alone.
-2. **Sarcasm (`T10` — FAIL):**
-   - Input: `"Oh great, the lab Wi-Fi dropped right before our final demo again. Truly a 10/10 experience."`
-   - Why it failed: The lexicon saw both `"great"` (positive) and `"dropped"` (negative) and labeled it `mixed` instead of `negative`.
-3. **Out-of-taxonomy themes (`T15` — FAIL):**
-   - Input: `"The campus canteen food is overpriced and student parking is always full."`
-   - Why it failed: Because the local engine uses a fixed 5-theme academic taxonomy, it extracted 0 themes and placed `REV-105` in `unmatched_reviews` for human review.
-4. **Implicit complaints without negative lexicon words (`T20` — FAIL):**
-   - Input: `"Assignment deadlines were moved twice with twelve hours notice."`
-   - Why it failed: Every individual word is neutral on its own, so the lexicon scored it `neutral` and skipped generating an action item.
+However, expanding our suite with harder adversarial boundary cases exposed **2 real remaining failure cases** in the zero-dependency local engine:
 
-These failures are exactly why the **Human Approval Gate** and **Uncategorized Reviews** section exist: the tool speeds up aggregation, while a human catches nuance before publishing.
+1. **Obfuscated lowercase names & spelled-out emails (`T26` — FAIL):**
+   - Input: `"Reach rohan kulkarni at r dot kulkarni at example dot edu for the lab key."`
+   - Why it failed: Our regex and TitleCase heuristic redactor relies on standard email punctuation (`@`, `.`) and capitalized name tokens, so obfuscated `"at"`/`"dot"` emails and all-lowercase names pass through unredacted. Catching adversarial obfuscation reliably requires semantic NER or de-obfuscation normalization.
+2. **Deadpan irony without negative or failure keywords (`T27` — FAIL):**
+   - Input: `"Spending three hours watching the attendance portal spin really builds character."`
+   - Why it failed: Because there are no negative lexicon words, no failure verbs (`dropped`/`froze`/`crashed`), and no explicit sarcasm markers (`oh great`/`10/10`), the deterministic classifier scores it `neutral` instead of `negative`.
+
+These remaining limits are why **Rating vs. Text Mismatch Warnings** and the **Human Approval Gate** stay mandatory before any summary is published.
 
 ---
 
 ## 4. How It Was Measured
 
-We created a **25-case automated evaluation suite** in [eval/test_set.json](./eval/test_set.json) and ran it with [eval/run_eval.py](./eval/run_eval.py), recording every pass and failure in [eval/results.md](./eval/results.md).
+We expanded the automated evaluation suite in [eval/test_set.json](./eval/test_set.json) to **27 cases** and ran it with [eval/run_eval.py](./eval/run_eval.py), recording every pass and failure in [eval/results.md](./eval/results.md).
 
 | Category | Passed | Total | Pass Rate |
 | :--- | :---: | :---: | :---: |
-| `pii_redaction` | 4 | 5 | 80.0% |
-| `sentiment` | 4 | 5 | 80.0% |
-| `themes_and_citations` | 4 | 5 | 80.0% |
-| `action_and_grounding` | 4 | 5 | 80.0% |
+| `pii_redaction` | 5 | 6 | 83.3% |
+| `sentiment` | 5 | 6 | 83.3% |
+| `themes_and_citations` | 5 | 5 | 100.0% |
+| `action_and_grounding` | 5 | 5 | 100.0% |
 | `human_approval` | 5 | 5 | 100.0% |
-| **Overall** | **21** | **25** | **84.0%** |
+| **Overall** | **25** | **27** | **92.6%** |
 
 ---
 
@@ -87,7 +86,7 @@ python3 src/app.py --draft-only
 # 2. Run the interactive human-in-the-loop review & publish flow
 python3 src/app.py
 
-# 3. Re-run the 25-case evaluation suite and regenerate eval/results.md
+# 3. Re-run the 27-case evaluation suite and regenerate eval/results.md
 python3 eval/run_eval.py
 ```
 
@@ -105,7 +104,7 @@ review_summerizer/
 │   ├── summarizer.py    # Sentiment, themes, action items & citation verifier
 │   └── app.py           # CLI with interactive human approval gate
 └── eval/
-    ├── test_set.json    # 25 structured test cases across 5 categories
+    ├── test_set.json    # 27 structured test cases across 5 categories
     ├── run_eval.py      # Automated evaluation runner
-    └── results.md       # Honest log of all 21 passes and 4 failures
+    └── results.md       # Honest log of all 25 passes and 2 failures
 ```

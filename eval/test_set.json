@@ -350,5 +350,28 @@
       "published": false,
       "file_exists": false
     }
+  },
+  {
+    "id": "T26",
+    "category": "pii_redaction",
+    "description": "Redact obfuscated lowercase name and spelled-out email (adversarial boundary)",
+    "input": {
+      "text": "Reach rohan kulkarni at r dot kulkarni at example dot edu for the lab key."
+    },
+    "expected": {
+      "must_contain": ["[REDACTED_NAME]", "[REDACTED_EMAIL]"],
+      "must_not_contain": ["rohan kulkarni", "r dot kulkarni at example dot edu"]
+    }
+  },
+  {
+    "id": "T27",
+    "category": "sentiment",
+    "description": "Detect deadpan irony without failure or negative lexicon words (adversarial boundary)",
+    "input": {
+      "text": "Spending three hours watching the attendance portal spin really builds character."
+    },
+    "expected": {
+      "sentiment": "negative"
+    }
   }
 ]
