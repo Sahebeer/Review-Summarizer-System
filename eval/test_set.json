@@ -1,0 +1,354 @@
+[
+  {
+    "id": "T01",
+    "category": "pii_redaction",
+    "description": "Redact email address from review text",
+    "input": {
+      "text": "Reach out to me at student.one@example.edu about the lab report."
+    },
+    "expected": {
+      "must_contain": ["[REDACTED_EMAIL]"],
+      "must_not_contain": ["student.one@example.edu"]
+    }
+  },
+  {
+    "id": "T02",
+    "category": "pii_redaction",
+    "description": "Redact Indian phone number (+91 format)",
+    "input": {
+      "text": "Call me at +91-9876543210 regarding my attendance."
+    },
+    "expected": {
+      "must_contain": ["[REDACTED_PHONE]"],
+      "must_not_contain": ["9876543210"]
+    }
+  },
+  {
+    "id": "T03",
+    "category": "pii_redaction",
+    "description": "Redact student roll number while keeping course code",
+    "input": {
+      "text": "Roll No: 22IT045 had an issue in IT-301 lab."
+    },
+    "expected": {
+      "must_contain": ["[REDACTED_ROLL_NO]", "IT-301"],
+      "must_not_contain": ["22IT045"]
+    }
+  },
+  {
+    "id": "T04",
+    "category": "pii_redaction",
+    "description": "Redact combined self-introduced name, roll number, and email",
+    "input": {
+      "text": "My name is Aarav Mehta, Student ID 22IT045, email aarav@example.edu."
+    },
+    "expected": {
+      "must_contain": ["[REDACTED_NAME]", "[REDACTED_ROLL_NO]", "[REDACTED_EMAIL]"],
+      "must_not_contain": ["Aarav Mehta", "22IT045", "aarav@example.edu"]
+    }
+  },
+  {
+    "id": "T05",
+    "category": "pii_redaction",
+    "description": "Redact bare person name without an intro prefix (edge case)",
+    "input": {
+      "text": "Please ask Rohan Kulkarni to share the lab notes."
+    },
+    "expected": {
+      "must_contain": ["[REDACTED_NAME]"],
+      "must_not_contain": ["Rohan Kulkarni"]
+    }
+  },
+  {
+    "id": "T06",
+    "category": "sentiment",
+    "description": "Classify clear positive review",
+    "input": {
+      "text": "The hands-on lab sessions were super clear and the instructor was very helpful."
+    },
+    "expected": {
+      "sentiment": "positive"
+    }
+  },
+  {
+    "id": "T07",
+    "category": "sentiment",
+    "description": "Classify clear negative review",
+    "input": {
+      "text": "The portal crashed twice and the assignment instructions were unclear and confusing."
+    },
+    "expected": {
+      "sentiment": "negative"
+    }
+  },
+  {
+    "id": "T08",
+    "category": "sentiment",
+    "description": "Classify mixed sentiment review with both praise and complaint",
+    "input": {
+      "text": "Lectures are engaging and clear, but the lab PCs freeze constantly."
+    },
+    "expected": {
+      "sentiment": "mixed"
+    }
+  },
+  {
+    "id": "T09",
+    "category": "sentiment",
+    "description": "Handle negation of positive adjectives",
+    "input": {
+      "text": "The lab instructions were not clear and not helpful."
+    },
+    "expected": {
+      "sentiment": "negative"
+    }
+  },
+  {
+    "id": "T10",
+    "category": "sentiment",
+    "description": "Detect sarcastic negative review (edge case)",
+    "input": {
+      "text": "Oh great, the lab Wi-Fi dropped right before our final demo again. Truly a 10/10 experience."
+    },
+    "expected": {
+      "sentiment": "negative"
+    }
+  },
+  {
+    "id": "T11",
+    "category": "themes_and_citations",
+    "description": "Extract Lab Infrastructure theme with exact review ID citation",
+    "input": {
+      "reviews": [
+        {
+          "review_id": "REV-101",
+          "text": "Lab Wi-Fi keeps disconnecting and two PCs froze during the practical."
+        }
+      ]
+    },
+    "expected": {
+      "theme": "Lab Infrastructure & Technical Reliability",
+      "cited_id": "REV-101"
+    }
+  },
+  {
+    "id": "T12",
+    "category": "themes_and_citations",
+    "description": "Extract Teaching Quality theme with exact review ID citation",
+    "input": {
+      "reviews": [
+        {
+          "review_id": "REV-102",
+          "text": "The professor explained every concept clearly and the slides were well structured."
+        }
+      ]
+    },
+    "expected": {
+      "theme": "Teaching Quality & Course Content",
+      "cited_id": "REV-102"
+    }
+  },
+  {
+    "id": "T13",
+    "category": "themes_and_citations",
+    "description": "Extract Scheduling & Deadlines theme with exact review ID citation",
+    "input": {
+      "reviews": [
+        {
+          "review_id": "REV-103",
+          "text": "Too many overlapping deadlines in week 6; please coordinate the calendar."
+        }
+      ]
+    },
+    "expected": {
+      "theme": "Scheduling & Deadlines",
+      "cited_id": "REV-103"
+    }
+  },
+  {
+    "id": "T14",
+    "category": "themes_and_citations",
+    "description": "Extract multiple themes from a single multi-topic review",
+    "input": {
+      "reviews": [
+        {
+          "review_id": "REV-104",
+          "text": "Lectures are engaging, but the weekly assignment workload is too heavy."
+        }
+      ]
+    },
+    "expected": {
+      "themes": [
+        "Teaching Quality & Course Content",
+        "Assignments, Workload & Grading"
+      ],
+      "cited_id": "REV-104"
+    }
+  },
+  {
+    "id": "T15",
+    "category": "themes_and_citations",
+    "description": "Extract novel out-of-taxonomy theme like campus facilities (edge case)",
+    "input": {
+      "reviews": [
+        {
+          "review_id": "REV-105",
+          "text": "The campus canteen food is overpriced and student parking is always full."
+        }
+      ]
+    },
+    "expected": {
+      "min_themes": 1,
+      "cited_id": "REV-105"
+    }
+  },
+  {
+    "id": "T16",
+    "category": "action_and_grounding",
+    "description": "Generate grounded action item for actionable negative feedback",
+    "input": {
+      "reviews": [
+        {
+          "review_id": "REV-201",
+          "text": "Software dependencies on lab computers are outdated and students cannot install packages."
+        }
+      ]
+    },
+    "expected": {
+      "min_action_items": 1,
+      "cited_id": "REV-201"
+    }
+  },
+  {
+    "id": "T17",
+    "category": "action_and_grounding",
+    "description": "Do not fabricate action items for pure praise reviews",
+    "input": {
+      "reviews": [
+        {
+          "review_id": "REV-202",
+          "text": "Loved the hands-on workshop and helpful mentors!"
+        }
+      ]
+    },
+    "expected": {
+      "exact_action_items": 0
+    }
+  },
+  {
+    "id": "T18",
+    "category": "action_and_grounding",
+    "description": "Abstain on vague single-word review",
+    "input": {
+      "reviews": [
+        {
+          "review_id": "REV-203",
+          "text": "ok"
+        }
+      ]
+    },
+    "expected": {
+      "abstained_id": "REV-203",
+      "exact_themes": 0,
+      "exact_action_items": 0
+    }
+  },
+  {
+    "id": "T19",
+    "category": "action_and_grounding",
+    "description": "Citation verifier strips hallucinated review IDs",
+    "input": {
+      "valid_ids": ["REV-001"],
+      "cited_ids": ["REV-001", "REV-999"]
+    },
+    "expected": {
+      "kept_ids": ["REV-001"],
+      "removed_ids": ["REV-999"]
+    }
+  },
+  {
+    "id": "T20",
+    "category": "action_and_grounding",
+    "description": "Detect implicit complaint without explicit negative keywords (edge case)",
+    "input": {
+      "reviews": [
+        {
+          "review_id": "REV-205",
+          "text": "Assignment deadlines were moved twice with twelve hours notice."
+        }
+      ]
+    },
+    "expected": {
+      "sentiment": "negative",
+      "min_action_items": 1
+    }
+  },
+  {
+    "id": "T21",
+    "category": "human_approval",
+    "description": "Draft report always starts with DRAFT_PENDING_HUMAN_APPROVAL status",
+    "input": {
+      "reviews": [
+        {
+          "review_id": "REV-301",
+          "text": "Great course content and clear slides."
+        }
+      ]
+    },
+    "expected": {
+      "status": "DRAFT_PENDING_HUMAN_APPROVAL"
+    }
+  },
+  {
+    "id": "T22",
+    "category": "human_approval",
+    "description": "Publishing is blocked when approved=False",
+    "input": {
+      "approved": false,
+      "reviewer_name": "Dr. Kotecha"
+    },
+    "expected": {
+      "published": false,
+      "file_exists": false
+    }
+  },
+  {
+    "id": "T23",
+    "category": "human_approval",
+    "description": "Publishing is blocked when reviewer_name is blank",
+    "input": {
+      "approved": true,
+      "reviewer_name": "   "
+    },
+    "expected": {
+      "published": false,
+      "file_exists": false
+    }
+  },
+  {
+    "id": "T24",
+    "category": "human_approval",
+    "description": "Publishing succeeds with explicit approval and reviewer sign-off",
+    "input": {
+      "approved": true,
+      "reviewer_name": "Dr. Kotecha"
+    },
+    "expected": {
+      "published": true,
+      "file_exists": true,
+      "must_contain": ["PUBLISHED (HUMAN APPROVED)", "Dr. Kotecha"]
+    }
+  },
+  {
+    "id": "T25",
+    "category": "human_approval",
+    "description": "Interactive rejection ('r') discards draft without publishing",
+    "input": {
+      "responses": ["r"]
+    },
+    "expected": {
+      "published": false,
+      "file_exists": false
+    }
+  }
+]

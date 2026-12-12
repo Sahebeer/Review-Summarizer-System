@@ -1,0 +1,128 @@
+[
+  {
+    "review_id": "REV-001",
+    "date": "2026-10-20",
+    "course": "IT-301 Cloud & AI Lab",
+    "rating": 5,
+    "text": "The hands-on lab sessions were super clear and well paced. The instructor explained every concept with practical examples."
+  },
+  {
+    "review_id": "REV-002",
+    "date": "2026-10-20",
+    "course": "IT-301 Cloud & AI Lab",
+    "rating": 2,
+    "text": "Lab Wi-Fi keeps disconnecting during practical exams and three PCs in Lab 4 froze mid-session. Please fix the network and hardware."
+  },
+  {
+    "review_id": "REV-003",
+    "date": "2026-10-21",
+    "course": "IT-301 Cloud & AI Lab",
+    "rating": 3,
+    "text": "Lectures are engaging and easy to follow, but the weekly assignment workload is too heavy right before mid-semester exams."
+  },
+  {
+    "review_id": "REV-004",
+    "date": "2026-10-21",
+    "course": "IT-302 Data Engineering",
+    "rating": 1,
+    "text": "My name is Aarav Mehta (Roll No: 22IT045). I submitted my assignment on time but the portal crashed. Contact me at aarav.mehta@example.edu or +91-9876543210."
+  },
+  {
+    "review_id": "REV-005",
+    "date": "2026-10-22",
+    "course": "IT-302 Data Engineering",
+    "rating": 5,
+    "text": "Mentoring during office hours was very helpful. TAs responded quickly and helped debug our SQL queries."
+  },
+  {
+    "review_id": "REV-006",
+    "date": "2026-10-22",
+    "course": "IT-302 Data Engineering",
+    "rating": 2,
+    "text": "Assignment deadlines were changed twice with less than 24 hours notice. Better scheduling and advance notice would help a lot."
+  },
+  {
+    "review_id": "REV-007",
+    "date": "2026-10-23",
+    "course": "IT-301 Cloud & AI Lab",
+    "rating": 4,
+    "text": "Good course content overall. Adding recorded walkthroughs for complex lab setups would make revision much easier."
+  },
+  {
+    "review_id": "REV-008",
+    "date": "2026-10-23",
+    "course": "IT-303 Web Systems",
+    "rating": 2,
+    "text": "Oh great, the lab Wi-Fi dropped right before our final demo again. Truly a 10/10 experience."
+  },
+  {
+    "review_id": "REV-009",
+    "date": "2026-10-24",
+    "course": "IT-303 Web Systems",
+    "rating": 5,
+    "text": "Loved the real-world mini project! Best teaching and clearest rubric this semester."
+  },
+  {
+    "review_id": "REV-010",
+    "date": "2026-10-24",
+    "course": "IT-303 Web Systems",
+    "rating": 3,
+    "text": "ok"
+  },
+  {
+    "review_id": "REV-011",
+    "date": "2026-10-25",
+    "course": "IT-301 Cloud & AI Lab",
+    "rating": 2,
+    "text": "Software dependencies on the lab computers are outdated and students cannot install Python packages without admin rights."
+  },
+  {
+    "review_id": "REV-012",
+    "date": "2026-10-25",
+    "course": "IT-302 Data Engineering",
+    "rating": 4,
+    "text": "The syllabus is well structured and the slides are clean, though grading feedback on assignments takes too long."
+  },
+  {
+    "review_id": "REV-013",
+    "date": "2026-10-26",
+    "course": "IT-303 Web Systems",
+    "rating": 1,
+    "text": "I am Priya Nair, student ID 22IT108. Reaching out because nobody replied to my lab slot swap request sent from priya.n@sample.org (9123456789)."
+  },
+  {
+    "review_id": "REV-014",
+    "date": "2026-10-26",
+    "course": "IT-301 Cloud & AI Lab",
+    "rating": 5,
+    "text": "Professor explained evaluation metrics and prompt guardrails clearly. Very practical workshop."
+  },
+  {
+    "review_id": "REV-015",
+    "date": "2026-10-27",
+    "course": "IT-302 Data Engineering",
+    "rating": 2,
+    "text": "Too many overlapping deadlines between IT-301 and IT-302 in week 6. Please coordinate the exam and project calendar."
+  },
+  {
+    "review_id": "REV-016",
+    "date": "2026-10-27",
+    "course": "IT-303 Web Systems",
+    "rating": 4,
+    "text": "Helpful mentors and supportive peer review sessions, especially when deploying our apps."
+  },
+  {
+    "review_id": "REV-017",
+    "date": "2026-10-28",
+    "course": "IT-301 Cloud & AI Lab",
+    "rating": 3,
+    "text": "Fine."
+  },
+  {
+    "review_id": "REV-018",
+    "date": "2026-10-28",
+    "course": "IT-302 Data Engineering",
+    "rating": 2,
+    "text": "The assignment instructions were unclear and missing sample input files, which wasted two hours of debugging."
+  }
+]
