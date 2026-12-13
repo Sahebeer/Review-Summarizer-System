@@ -6,6 +6,12 @@ A lean, zero-dependency Python tool that aggregates raw student/customer feedbac
 
 - **[Watch the Demo Video (`demo.mp4`)](./demo.mp4)** — End-to-end walkthrough of PII redaction, sentiment & theme aggregation with citations, human approval gate, and the 25-case evaluation suite.
 
+  
+
+https://github.com/user-attachments/assets/3fe0a760-4a94-4a99-b632-a76cfbfbab84
+
+
+
 ---
 
 ## 1. The Problem
