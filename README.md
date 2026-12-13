@@ -2,6 +2,10 @@
 
 A lean, zero-dependency Python tool that aggregates raw student/customer feedback into structured **themes**, **sentiment breakdown**, and **prioritized action items**—with mandatory **PII redaction**, **review-ID citations**, and a **human approval gate** before any report is published.
 
+## Demo Video
+
+- **[Watch the Demo Video (`demo.mp4`)](./demo.mp4)** — End-to-end walkthrough of PII redaction, sentiment & theme aggregation with citations, human approval gate, and the 25-case evaluation suite.
+
 ---
 
 ## 1. The Problem

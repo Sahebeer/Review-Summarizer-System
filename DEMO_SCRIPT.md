@@ -5,7 +5,11 @@
 ---
 
 ### 0:00 – 0:25 | The Problem
-**On screen:** Open `data/sample_reviews.json` and scroll past `REV-004` and `REV-013`.
+**Run:**
+```bash
+cd /Users/sahebjotsb/Documents/intern_exercises/review_summerizer && clear
+grep -A 5 "REV-004" data/sample_reviews.json
+```
 
 **Say:**
 > "After every course or workshop, faculty get dozens of raw student reviews. Reading them manually takes time, and pasting them straight into an AI tool is risky: students often drop their name, roll number, email, or phone number inside the comment—like right here in `REV-004`—and AI summaries can make up claims without proof. I built a small Review Summarizer that fixes all three problems: it strips personal data first, cites exact review IDs for every takeaway, and refuses to publish until a human approves the draft."
@@ -13,7 +17,11 @@
 ---
 
 ### 0:25 – 1:20 | Live Walkthrough (PII Redaction, Citations & Human Approval)
-**On screen:** Run `python3 src/app.py` in the terminal.
+**Run (when prompted: type `e` to add a quick note -> then type `a` -> enter your name -> Enter):**
+```bash
+python3 src/app.py
+head -n 35 output/published_summary.md
+```
 
 **Say:**
 > "When I run the app on our 18 synthetic reviews, the first thing you see at the top of the draft is the PII audit: **8 personal data items**—2 emails, 2 phone numbers, 2 roll numbers, and 2 names—were redacted *before* summarization ran.
@@ -25,7 +33,11 @@
 ---
 
 ### 1:20 – 2:00 | Evidence of Checking (25-Case Eval & Honest Failure)
-**On screen:** Run `python3 eval/run_eval.py`, then open `eval/results.md` and point to the summary table and `T10` / `T05`.
+**Run:**
+```bash
+python3 eval/run_eval.py
+head -n 50 eval/results.md
+```
 
 **Say:**
 > "To test reliability instead of just hoping it works, I built a 25-case automated evaluation covering PII redaction, sentiment, theme citations, hallucination filtering, and the human approval gate. It passes **21 out of 25 cases (84%)**, including **5 out of 5** on the human approval gate.

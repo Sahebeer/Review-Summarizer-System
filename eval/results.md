@@ -1,6 +1,6 @@
 # Evaluation Results — Review Summarizer
 
-- **Run Timestamp:** 2026-12-12 12:03 UTC
+- **Run Timestamp:** 2026-12-13 09:52 UTC
 - **Backend Evaluated:** `local` (deterministic rule + lexicon engine)
 - **Overall Pass Rate:** **21/25 (84.0%)**
 - **Passed:** 21 | **Failed:** 4
@@ -17,17 +17,16 @@
 
 ## Failure Patterns Observed (Honest Assessment)
 
-- **T05 (pii_redaction) — Redact bare person name without an intro prefix (edge case):** Expected contain=['[REDACTED_NAME]'], absent=['Rohan Kulkarni'], but got redacted=`Please ask Rohan Kulkarni to share the lab notes.` (counts={}).
-- **T10 (sentiment) — Detect sarcastic negative review (edge case):** Expected sentiment=`negative`, but got sentiment=`mixed`.
-- **T15 (themes_and_citations) — Extract novel out-of-taxonomy theme like campus facilities (edge case):** Expected min_themes=1 citing `REV-105`, but got themes={}, unmatched=['REV-105'].
-- **T20 (action_and_grounding) — Detect implicit complaint without explicit negative keywords (edge case):** Expected {"sentiment": "negative", "min_action_items": 1}, but got sentiment=`neutral`, themes=2, actions=0, abstained=[].
-
+- *- **T05 (pii_redaction) — Bare name not redacted:** The name `Rohan Kulkarni` stayed visible in "Please ask Rohan Kulkarni to share the lab notes." **Why:** my filter only catches names after phrases like "My name is". **Fix:** add a name-recognition model such as Microsoft Presidio.
+- **T10 (sentiment) — Sarcasm missed:** Expected `negative`, got `mixed`. **Why:** the tool judges words one by one, so praise like "10/10" counts as positive. **Fix:** use a sentiment model that reads the whole sentence.
+- **T15 (themes_and_citations) — Facilities theme missed:** `REV-105` should have been listed under a theme, but got none. **Why:** its words likely didn't match my keyword list. **Fix:** group reviews by meaning instead of exact words.
+- **T20 (action_and_grounding) — Hidden complaint missed:** Expected `negative` with an action item, got `neutral` with none. **Why:** the complaint had no obviously negative words. **Fix:** use a model that understands context.
 ## Detailed Results (All 25 Test Cases)
 
 | ID | Category | Test Case | Result | Expected | Actual Output |
 | :--- | :--- | :--- | :---: | :--- | :--- |
 | T01 | `pii_redaction` | Redact email address from review text | PASS | contain=['[REDACTED_EMAIL]'], absent=['student.one@example.edu'] | redacted=`Reach out to me at [REDACTED_EMAIL] about the lab report.` (counts={'email': 1}) |
-| T02 | `pii_redaction` | Redact Indian phone number (+91 format) | PASS | contain=['[REDACTED_PHONE]'], absent=['9876543210'] | redacted=`Call me at [REDACTED_PHONE] regarding my attendance.` (counts={'phone': 1}) |
+| T02 | `pii_redaction` | Redact Indian phone number (+91 format) | PASS | contain=['[REDACTED_PHONE]'], absent=['9876543210'] | redacted=`Call me at [REDACTED_PHONE] regarding my attendance.` (counts={'phone': 1}) |Extract novel out-of-taxonomy theme like campus 
 | T03 | `pii_redaction` | Redact student roll number while keeping course code | PASS | contain=['[REDACTED_ROLL_NO]', 'IT-301'], absent=['22IT045'] | redacted=`[REDACTED_ROLL_NO] had an issue in IT-301 lab.` (counts={'roll_number': 1}) |
 | T04 | `pii_redaction` | Redact combined self-introduced name, roll number, and email | PASS | contain=['[REDACTED_NAME]', '[REDACTED_ROLL_NO]', '[REDACTED_EMAIL]'], absent=['Aarav Mehta', '22IT045', 'aarav@example.edu'] | redacted=`My name is [REDACTED_NAME], [REDACTED_ROLL_NO], email [REDACTED_EMAIL].` (counts={'email': 1, 'roll_number': 1, 'name': 1}) |
 | T05 | `pii_redaction` | Redact bare person name without an intro prefix (edge case) | **FAIL** | contain=['[REDACTED_NAME]'], absent=['Rohan Kulkarni'] | redacted=`Please ask Rohan Kulkarni to share the lab notes.` (counts={}) |
